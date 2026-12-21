@@ -1,6 +1,9 @@
 # Graphtester
 
 [![Lint and Test](https://github.com/meakbiyik/graphtester/actions/workflows/package.yaml/badge.svg)](https://github.com/meakbiyik/graphtester/actions/workflows/package.yaml) [![Documentation Status](https://readthedocs.org/projects/graphtester/badge/?version=latest)](https://graphtester.readthedocs.io/en/latest/?badge=latest)
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](https://github.com/the-shop/mitnc/blob/main/LICENSE)
+
+[MITNC-1.0](LICENSE) applies only to Eren Akbiyik's solely authored contributions. Other contributors' work, coauthored work and separately licensed material remain under their prior terms. Earlier grants are unchanged.
 
 Graphtester is a Python package for comprehensive analysis of the theoretical capabilities of GNNs for various datasets, tasks, and scores, using an extension of the Weisfeiler-Lehman framework.
 
