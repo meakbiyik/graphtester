@@ -22,7 +22,7 @@ See documentation at [https://graphtester.readthedocs.io](https://graphtester.re
 
 ## Persisted WL hashes
 
-`weisfeiler_lehman_hash` now shortens long labels and graph hashes with BLAKE2b instead of Python's process-dependent `hash()`. Recompute stored graph hashes and node labels before comparing them with new results.
+`weisfeiler_lehman_hash` joins all selected node attributes with `;` before shortening. Labels and graph hashes of up to 20 characters stay unchanged. Longer values use the decimal representation of a deterministic 64-bit BLAKE2b digest instead of Python's process-dependent `hash()`, so shortened marked WL features remain numeric. Recompute stored graph hashes and node labels before comparing them with new results.
 
 ## Reproducing the results in the paper
 

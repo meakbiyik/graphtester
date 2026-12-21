@@ -1,4 +1,5 @@
 """Regression tests for reproducible Weisfeiler-Lehman labels."""
+import hashlib
 import os
 import runpy
 import subprocess
@@ -45,6 +46,8 @@ for rounds in (0, 1, 3):
             options = dict(node_attr="color", iterations=rounds, return_graph=True)
             value, labeled = wl_hash(graph, **options)
             other, permuted = wl_hash(swapped, **options)
+            if rounds == 0:
+                self.assertEqual(labeled.vs["label"][2], "雪" * 20)
             self.assertEqual(value, other)
             self.assertEqual(labeled.vs["label"], permuted.vs[[1, 0, 2]]["label"])
 
@@ -56,10 +59,33 @@ for rounds in (0, 1, 3):
         value, labeled = wl_hash(
             graph, node_attr=["first", "second", "third"], return_graph=True
         )
-        first, second, third = labeled.vs["label"][0].split(";")
-        self.assertEqual((first, third), ("雪" * 20, "7"))
-        self.assertRegex(second, r"^[0-9a-f]{20}$")
-        self.assertLessEqual(len(value), 20)
+        joined = ";".join(["雪" * 20, "雪" * 21, "7"])
+        digest = hashlib.blake2b(joined.encode("utf-8"), digest_size=8).digest()
+        expected = str(int.from_bytes(digest, "big"))
+        self.assertEqual(labeled.vs["label"], [expected])
+        self.assertEqual(value, expected)
+
+    def test_marked_node_and_edge_hashes_are_numeric(self):
+        graph = ig.Graph.Ring(4)
+        for attr, elements in [("node_attr", graph.vs), ("edge_attr", graph.es)]:
+            with self.subTest(attr=attr):
+                elements["__marked"] = ["1", "0", "0", "0"]
+                value = wl_hash(graph, **{attr: "__marked"})
+                self.assertRegex(value, r"^[0-9]{1,20}$")
+                self.assertEqual(float(value), float(int(value)))
+
+    def test_joined_labels_match_staged_refinement(self):
+        graph = ig.Graph.Ring(2)
+        graph.vs["x"] = ["a", "x" * 20]
+        graph.vs["y"] = ["b", "z"]
+        _, initial = wl_hash(
+            graph, node_attr=["x", "y"], iterations=0, return_graph=True
+        )
+        self.assertEqual(initial.vs["label"][0], "a;b")
+        self.assertEqual(
+            wl_hash(initial, node_attr="label", iterations=1),
+            wl_hash(graph, node_attr=["x", "y"], iterations=1),
+        )
 
     def test_short_labels_and_graph_copy(self):
         graph = ig.Graph([(0, 1)])

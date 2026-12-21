@@ -41,7 +41,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: .venv
-          key: venv-${{ runner.os }}-${{ steps.setup-python.outputs.python-version }}-${{ hashFiles('**/poetry.lock') }}
+          key: venv-${{ runner.os }}-${{ matrix.python-version }}-${{ hashFiles('**/poetry.lock') }}
 
       # install dependencies if cache does not exist
       - name: Install dependencies
@@ -51,6 +51,9 @@ jobs:
       # install the root project, if required
       - name: Install library
         run: poetry install --no-interaction
+
+      - name: Run WL hash tests
+        run: poetry run python -m unittest tests.test_wl_hash
 
       - name: Run black
         run: |
@@ -65,9 +68,6 @@ jobs:
       - name: Run isort
         run: |
           poetry run isort ./graphtester --check-only --diff
-
-      - name: Run WL hash tests
-        run: poetry run python -m unittest tests.test_wl_hash
 
       # publish package to PyPI
       - name: Publish package

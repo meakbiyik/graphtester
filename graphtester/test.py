@@ -9,8 +9,9 @@ import igraph as ig
 def _shorten_label(label: str) -> str:
     if len(label) <= 20:
         return label
-    # Ten bytes give 20 hex characters, so later rounds keep the digest intact.
-    return hashlib.blake2b(label.encode("utf-8"), digest_size=10).hexdigest()
+    # Marked WL features must parse as floats and fit in 20 decimal digits.
+    digest = hashlib.blake2b(label.encode("utf-8"), digest_size=8).digest()
+    return str(int.from_bytes(digest, "big"))
 
 
 def weisfeiler_lehman_test(
@@ -431,7 +432,7 @@ def _init_node_labels(
             ]
         else:
             return [
-                ";".join(_shorten_label(str(attr)) for attr in attributes)
+                _shorten_label(";".join(map(str, attributes)))
                 for attributes in zip(*attribute_labels)
             ]
 
