@@ -10,8 +10,10 @@ on:
 
 jobs:
   package:
-    runs-on: ubuntu-latest
+    # Python 3.8 and 3.9 builds are unavailable on Ubuntu 26.04.
+    runs-on: ubuntu-24.04
     strategy:
+      fail-fast: false
       matrix:
         python-version: ["3.8", "3.9", "3.10"]
 
@@ -38,10 +40,10 @@ jobs:
       # load cached venv if cache exists
       - name: Load cached venv
         id: cached-poetry-dependencies
-        uses: actions/cache@v2
+        uses: actions/cache@v4
         with:
           path: .venv
-          key: venv-${{ runner.os }}-${{ steps.setup-python.outputs.python-version }}-${{ hashFiles('**/poetry.lock') }}
+          key: venv-${{ runner.os }}-${{ matrix.python-version }}-${{ hashFiles('**/poetry.lock') }}
 
       # install dependencies if cache does not exist
       - name: Install dependencies
@@ -51,6 +53,9 @@ jobs:
       # install the root project, if required
       - name: Install library
         run: poetry install --no-interaction
+
+      - name: Run WL hash tests
+        run: poetry run python -m unittest tests.test_wl_hash
 
       - name: Run black
         run: |
@@ -65,12 +70,6 @@ jobs:
       - name: Run isort
         run: |
           poetry run isort ./graphtester --check-only --diff
-
-      # Uncomment when we have tests
-      # # run test suite
-      # - name: Run tests
-      #   run: |
-      #     poetry run pytest tests/
 
       # publish package to PyPI
       - name: Publish package

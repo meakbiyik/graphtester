@@ -497,15 +497,18 @@ def _relative_random_walk_probabilities(graph: ig.Graph, steps: int):
             # loop through the edges. If the edge exists, prepend a "n"
             # to the label. Otherwise, prepend a "y" and add a new edge.
             # then add the label to the edge.
-            new_label = ",".join([
-                        str(round(node_pair_probability[node_idx_1, node_idx_2], 6))
-                        for node_pair_probability in node_pair_probabilities
-                    ])
+            new_label = ",".join(
+                [
+                    str(round(node_pair_probability[node_idx_1, node_idx_2], 6))
+                    for node_pair_probability in node_pair_probabilities
+                ]
+            )
             if graph[node_idx_1, node_idx_2]:
                 eid = graph.get_eid(node_idx_1, node_idx_2)
                 graph.es[eid]["label"] = "n" + new_label
             else:
                 graph.add_edge(node_idx_1, node_idx_2, label="y" + new_label)
+
 
 def _shortest_path_distance_positional_encoding(graph: ig.Graph):
     """Encode the graph using the shortest path distance positional encoding.
@@ -537,6 +540,7 @@ def _shortest_path_distance_positional_encoding(graph: ig.Graph):
                 graph.es[eid]["label"] = "n" + new_label
             else:
                 graph.add_edge(node_idx_1, node_idx_2, label="y" + new_label)
+
 
 def _wl_hash_vertex_label(graph: ig.Graph) -> List[str]:
     """Label vertices by the 1-WL hash of the graph, after marking each.
@@ -832,7 +836,7 @@ EDGE_REWIRING_METHODS = {
     "Relative random walk probabilities (steps=16)": lambda g: _relative_random_walk_probabilities(  # noqa: E501
         g, steps=16
     ),
-    "Shortest path distance positional encoding": _shortest_path_distance_positional_encoding,
+    "Shortest path distance positional encoding": _shortest_path_distance_positional_encoding,  # noqa: E501
 }
 
 ALL_METHODS = (
