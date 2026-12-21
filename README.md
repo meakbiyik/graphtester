@@ -20,6 +20,10 @@ If you use Graphtester in your research, please cite:
 
 See documentation at [https://graphtester.readthedocs.io](https://graphtester.readthedocs.io).
 
+## Persisted WL hashes
+
+`weisfeiler_lehman_hash` now shortens long labels and graph hashes with BLAKE2b instead of Python's process-dependent `hash()`. Recompute stored graph hashes and node labels before comparing them with new results.
+
 ## Reproducing the results in the paper
 
 1. Install the package

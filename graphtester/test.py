@@ -1,8 +1,16 @@
 """Use WL to test the graph isomorphism."""
+import hashlib
 import itertools
 from typing import List, Union
 
 import igraph as ig
+
+
+def _shorten_label(label: str) -> str:
+    if len(label) <= 20:
+        return label
+    # Ten bytes give 20 hex characters, so later rounds keep the digest intact.
+    return hashlib.blake2b(label.encode("utf-8"), digest_size=10).hexdigest()
 
 
 def weisfeiler_lehman_test(
@@ -198,11 +206,7 @@ def weisfeiler_lehman_hash(
 
     hsh = None
     if return_hash:
-        hsh = ";".join(sorted(node_labels))
-        # If the hash is too big, we use the hash of the hash
-        # to reduce the size of the label
-        if len(hsh) > 20:
-            hsh = str(hash(hsh))
+        hsh = _shorten_label(";".join(sorted(node_labels)))
 
     if return_graph:
         # Create a new graph with edge labels copied over, and node labels removed
@@ -426,17 +430,8 @@ def _init_node_labels(
                 for attributes, deg in zip(zip(*attribute_labels), G.vs.degree())
             ]
         else:
-            # we check the first node's attributes. if an attribute is too big
-            # as a string, we use the hash of the attribute to reduce the size
-            # of the label.
-            hash_funcs = []
-            for attr in attribute_labels[0]:
-                if len(str(attr)) > 20:
-                    hash_funcs.append(lambda a: str(hash(str(a))))
-                else:
-                    hash_funcs.append(str)
             return [
-                ";".join([hsh(attr) for hsh, attr in zip(hash_funcs, attributes)])
+                ";".join(_shorten_label(str(attr)) for attr in attributes)
                 for attributes in zip(*attribute_labels)
             ]
 
@@ -488,14 +483,7 @@ def _aggregate_neighborhood(
     # Add a -1 prefix for consumers of the edge-reduced labels
     # into neat arrays
     label_list = [f"-1;{node_labels[node_idx]}"] + sorted(label_list)
-    node_hash = ",".join(label_list)
-
-    # If the hash is too big, we use the hash of the hash
-    # to reduce the size of the label
-    if len(node_hash) > 20:
-        node_hash = str(hash(node_hash))
-
-    return node_hash
+    return _shorten_label(",".join(label_list))
 
 
 def _reassign_labels(labels_g1, labels_g2=None) -> bool:
